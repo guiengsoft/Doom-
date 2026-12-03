@@ -31,6 +31,25 @@ body {
   transform-origin: 50% 100%;
 }
 
+/* Fumaça embaixo quando ele pula */
+.critter .puff {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 12px;
+  height: 7px;
+  margin-left: -6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    -11px 1px 0 -1px rgba(255, 255, 255, 0.55),
+    11px 1px 0 -1px rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  animation: puff-hop 0.46s ease-out infinite;
+}
+
 /* Corpo */
 .critter .b {
   position: absolute;
@@ -41,7 +60,7 @@ body {
   background: #090909;
   border-radius: 21px 21px 10px 10px;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
-  animation: hop 0.35s infinite alternate;
+  animation: happy-hop 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
   transition: transform 0.25s ease;
   z-index: 3;
 }
@@ -92,7 +111,7 @@ body {
   background: #090909;
   border-radius: 3px 3px 7px 7px;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.3);
-  animation: step 0.35s infinite alternate;
+  animation: happy-foot 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
   transition: transform 0.25s ease;
   z-index: 2;
 }
@@ -100,10 +119,10 @@ body {
 .critter .f.l { left: 6px; }
 .critter .f.r {
   right: 6px;
-  animation-delay: -0.17s;
+  animation-delay: -0.06s;
 }
 
-/* --- MESA E NOTEBOOK (tamanho e brilho da referência, afastados do corpo) --- */
+/* --- MESA E NOTEBOOK --- */
 .desk-scene {
   position: absolute;
   bottom: 0;
@@ -147,7 +166,6 @@ body {
   height: 18px;
 }
 
-/* Base do teclado com reflexo da tela */
 .nb-base {
   position: absolute;
   bottom: 0;
@@ -159,7 +177,6 @@ body {
   box-shadow: 0 -2px 8px rgba(168, 59, 255, 0.65);
 }
 
-/* Tela aberta voltada para o bichinho com brilho roxo intenso */
 .nb-lid {
   position: absolute;
   bottom: 2px;
@@ -182,9 +199,19 @@ body {
   animation: none;
 }
 
+.critter.idle .puff {
+  animation: none;
+  opacity: 0;
+}
+
 .critter.working .desk-scene {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.critter.working .puff {
+  animation: none;
+  opacity: 0;
 }
 
 .critter.working .f {
@@ -201,7 +228,6 @@ body {
   animation: screen-pulse 0.45s infinite alternate;
 }
 
-/* Olhar direcionado para a tela do notebook */
 .critter.working .e {
   top: 22px;
   width: 6.5px;
@@ -209,12 +235,12 @@ body {
   box-shadow: 0 0 12px #a83bff, 0 0 5px #8c00f2;
 }
 
-.critter.working .e.l {
-  left: 19px;
-}
+.critter.working .e.l { left: 19px; }
+.critter.working .e.r { right: 3px; }
 
-.critter.working .e.r {
-  right: 3px;
+.critter.scared .puff {
+  animation: none;
+  opacity: 0;
 }
 
 .critter.scared .b {
@@ -256,12 +282,47 @@ body {
 }
 
 /* Animações */
-@keyframes hop {
-  to { transform: translateY(-3px); }
+@keyframes happy-hop {
+  0%, 100% {
+    transform: translateY(0) scaleX(1.06) scaleY(0.92) rotate(0deg);
+  }
+  25% {
+    transform: translateY(2px) scaleX(1.1) scaleY(0.86) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(-9px) scaleX(0.95) scaleY(1.06) rotate(3deg);
+  }
 }
 
-@keyframes step {
-  to { transform: translateY(-4px); }
+@keyframes happy-foot {
+  0%, 100% {
+    transform: translateY(0) scaleX(1.05);
+  }
+  25% {
+    transform: translateY(1px) scaleX(1.1);
+  }
+  60% {
+    transform: translateY(-7px) scaleY(0.9);
+  }
+}
+
+@keyframes puff-hop {
+  0%, 15% {
+    opacity: 0;
+    transform: translateY(2px) scale(0.45);
+  }
+  30% {
+    opacity: 0.85;
+    transform: translateY(0) scale(1);
+  }
+  75% {
+    opacity: 0.4;
+    transform: translateY(1px) scale(1.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(2px) scale(1.75);
+  }
 }
 
 @keyframes typing {

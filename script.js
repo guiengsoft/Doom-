@@ -3,20 +3,18 @@ const inner = critter.querySelector('.in');
 const say = document.getElementById('critter-say');
 
 const falasNotebook = [
-  'Aff, mais uma reunião...',
-  'Oxe, bug na linha sem código?!',
+  'oxe,mais uma reunião...',
+  'Oxe, bug na linha sem código?',
   'Vou trancar essa faculdade!',
   'Esqueci de colocar ;',
   'A daily não era só 15 minutos?',
-  'Na minha máquina funciona!',
-  'Acabou o token!'
+  'Na minha máquina funciona!'
 ];
 
 const falasClique = [
   'Oxe, me assustou!',
   'Tô ocupadíssimo aqui!',
-  'Não salva assim não...',
-  'Acabou o token!'
+  'Não salva assim não...'
 ];
 
 let x = 40;
@@ -26,6 +24,8 @@ let alvoX = null;
 let ultimaFalaMesa = '';
 let sayTimer;
 let workTimer;
+let hopTimer;
+let nextHopTimeout;
 
 function sortearFalaMesa() {
   if (falasNotebook.length === 1) return falasNotebook[0];
@@ -66,9 +66,34 @@ function falar(texto, duracao = 5500) {
   }, duracao);
 }
 
+// Dá apenas 1 pulo com fumaça quando sorteado ("do nada")
+function darPulinho() {
+  if (!critter || estado === 'working' || estado === 'scared') return;
+
+  critter.classList.remove('hopping');
+  void critter.offsetWidth;
+  critter.classList.add('hopping');
+
+  clearTimeout(hopTimer);
+  hopTimer = setTimeout(() => {
+    critter.classList.remove('hopping');
+  }, 500);
+}
+
+function agendarProximoPulinho() {
+  clearTimeout(nextHopTimeout);
+  const intervaloAleatorio = 2500 + Math.random() * 4500; // De 2.5s a 7s
+  nextHopTimeout = setTimeout(() => {
+    if (estado === 'walking' || estado === 'going_to_corner') {
+      darPulinho();
+    }
+    agendarProximoPulinho();
+  }, intervaloAleatorio);
+}
+
 function sentarNaMesa() {
   estado = 'working';
-  critter.classList.remove('idle', 'scared');
+  critter.classList.remove('idle', 'scared', 'hopping');
   critter.classList.add('working');
 
   const frase = sortearFalaMesa();
@@ -98,7 +123,7 @@ if (inner) {
     clearTimeout(workTimer);
     alvoX = null;
     estado = 'scared';
-    critter.classList.remove('idle', 'working');
+    critter.classList.remove('idle', 'working', 'hopping');
     critter.classList.add('scared');
     falar(falasClique[Math.floor(Math.random() * falasClique.length)], 2200);
 
@@ -163,4 +188,5 @@ setTimeout(() => {
   if (estado === 'walking') irParaCanto();
 }, 3000);
 
+agendarProximoPulinho();
 loop();
