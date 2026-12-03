@@ -1,0 +1,298 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #050505;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Container principal */
+.critter {
+  position: fixed;
+  bottom: 8px;
+  left: 0;
+  width: 44px;
+  height: 62px;
+  z-index: 40;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.critter .in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+
+/* Corpo */
+.critter .b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  bottom: 10px;
+  background: #090909;
+  border-radius: 21px 21px 10px 10px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  animation: hop 0.35s infinite alternate;
+  transition: transform 0.25s ease;
+  z-index: 3;
+}
+
+/* Acessório no topo */
+.critter .rg {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #888;
+  border-radius: 50%;
+}
+
+.critter .rg::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  width: 2px;
+  height: 6px;
+  background: #888;
+  transform: rotate(-45deg);
+}
+
+/* Olhos */
+.critter .e {
+  position: absolute;
+  top: 18px;
+  width: 7px;
+  height: 11px;
+  background: #fff;
+  border-radius: 50%;
+  animation: blink 4s infinite;
+  transition: all 0.25s ease;
+}
+
+.critter .e.l { left: 11px; }
+.critter .e.r { right: 7px; }
+
+/* Pés */
+.critter .f {
+  position: absolute;
+  bottom: 0;
+  width: 13px;
+  height: 11px;
+  background: #090909;
+  border-radius: 3px 3px 7px 7px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+  animation: step 0.35s infinite alternate;
+  transition: transform 0.25s ease;
+  z-index: 2;
+}
+
+.critter .f.l { left: 6px; }
+.critter .f.r {
+  right: 6px;
+  animation-delay: -0.17s;
+}
+
+/* --- MESA E NOTEBOOK (tamanho e brilho da referência, afastados do corpo) --- */
+.desk-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50px;
+  width: 52px;
+  height: 44px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.85);
+  transform-origin: bottom left;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.desk-top {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  width: 50px;
+  height: 4px;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+.desk-leg {
+  position: absolute;
+  bottom: 0;
+  left: 23px;
+  width: 4px;
+  height: 20px;
+  background: #ccc;
+  border-radius: 0 0 2px 2px;
+}
+
+.notebook {
+  position: absolute;
+  bottom: 24px;
+  left: 11px;
+  width: 28px;
+  height: 18px;
+}
+
+/* Base do teclado com reflexo da tela */
+.nb-base {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  height: 3px;
+  background: #f0f0f0;
+  border-radius: 2px;
+  box-shadow: 0 -2px 8px rgba(168, 59, 255, 0.65);
+}
+
+/* Tela aberta voltada para o bichinho com brilho roxo intenso */
+.nb-lid {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 4px;
+  height: 17px;
+  background: #fff;
+  border-radius: 2px;
+  transform: rotate(16deg);
+  transform-origin: bottom center;
+  box-shadow:
+    -3px 0 8px #fff,
+    -6px 0 16px #a83bff,
+    0 0 22px #8c00f2;
+}
+
+/* --- ESTADOS --- */
+.critter.idle .f,
+.critter.idle .b {
+  animation: none;
+}
+
+.critter.working .desk-scene {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.critter.working .f {
+  animation: none;
+  transform: translateY(2px) scaleY(0.75);
+}
+
+.critter.working .b {
+  transform: translateY(5px);
+  animation: typing 0.16s infinite alternate;
+}
+
+.critter.working .nb-lid {
+  animation: screen-pulse 0.45s infinite alternate;
+}
+
+/* Olhar direcionado para a tela do notebook */
+.critter.working .e {
+  top: 22px;
+  width: 6.5px;
+  height: 9px;
+  box-shadow: 0 0 12px #a83bff, 0 0 5px #8c00f2;
+}
+
+.critter.working .e.l {
+  left: 19px;
+}
+
+.critter.working .e.r {
+  right: 3px;
+}
+
+.critter.scared .b {
+  animation: shake 0.08s infinite alternate;
+}
+
+.critter.scared .f {
+  animation-duration: 0.09s;
+}
+
+.critter.scared .e {
+  width: 9px;
+  height: 14px;
+  top: 16px;
+}
+
+/* Balão de fala */
+.say {
+  position: fixed;
+  bottom: 78px;
+  left: 0;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 12px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: none;
+  pointer-events: none;
+  box-shadow: 3px 3px 0 #000;
+  z-index: 9999;
+}
+
+.say.on {
+  opacity: 1;
+}
+
+/* Animações */
+@keyframes hop {
+  to { transform: translateY(-3px); }
+}
+
+@keyframes step {
+  to { transform: translateY(-4px); }
+}
+
+@keyframes typing {
+  from { transform: translateY(5px) rotate(0deg); }
+  to   { transform: translateY(6px) rotate(2deg); }
+}
+
+@keyframes screen-pulse {
+  from {
+    transform: rotate(16deg);
+    box-shadow: -2px 0 6px #fff, -5px 0 14px #8c00f2, 0 0 18px #8c00f2;
+  }
+  to {
+    transform: rotate(16deg);
+    box-shadow: -4px 0 10px #fff, -8px 0 20px #b95cff, 0 0 26px #8c00f2;
+  }
+}
+
+@keyframes blink {
+  94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+
+@keyframes shake {
+  to { transform: translateX(2px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .critter { display: none; }
+}
+
+@media (hover: none) {
+  .critter .in { pointer-events: none; }
+}
